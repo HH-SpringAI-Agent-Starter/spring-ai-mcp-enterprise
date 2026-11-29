@@ -492,6 +492,8 @@
 
 > **2026-11-25 更新依据**：IoTDB `135747` 把连接口令明文写进日志（读日志是运维日常动作）、AWS `135614` 证明 `sensitiveData` 声明被 prompt injection 绕过且**升级后仍须轮换凭据**、mcp-server-fetch `134492` 证明出口 allowlist 漏掉 IPv6 site-local `fec0::/10` —— 十一段式收口到第十一段：**日志 / 遥测输出面（可观测性出口）也不是安全边界**。中国经营报 11-22 / IDC MarketScape 2026（28 家厂商）把采购从「造智能体」转向「管智能体」，治理合规 58.7% 居首，验收四问末问「出偏差能不能追溯」直指出口可审计 → 出口必须按内容独立定级脱敏、append-only 审计、默认 fail-closed。完整 12 项输出面验收清单 + 买方必问 5 问见 [`observability-redaction-boundary-2026-11-25.md`](observability-redaction-boundary-2026-11-25.md)。
 
+> **2026-11-29 更新依据**：`CVE-2026-138032`（WhoDB，阿里云 AVD 11-28）MCP `whodb_query` 确认门禁的关键字黑名单**漏掉 INTO / OUTFILE / DUMPFILE**，以 SELECT 开头的 `SELECT … INTO OUTFILE` / `lo_export` 被误判只读、绕过 `--confirm-writes` 写出文件 —— **只读判定必须是有界文法正向匹配，不是关键字黑名单**；`CVE-2026-138033`（mcp-video-analyzer 6.1）恶意视频 URL 打回环/内网/云元数据 —— **内容里的 URL 是被处理对象，不是已批准目标**；`CVE-2026-138027`（Bagel MCP 7.7）标注只读的工具藏未加沙箱 DuckDB SQL —— **声明不进允许分支**；`CVE-2026-134293`（SurrealDB 8.2）反引号标识符校验把首个反引号当闭合符 → SQL 注入；11-27 git-server 同批 GHSA（6663 仓库 `.git/config` 选程序 / 3whj `.git` 指针重定向 / 5pwg 越界读 / 48j5 临时路径竞态 / f33v 展开变量回显 / wvv2 TAB 绕过脱敏 / g7v6 fetch 路径归一化漏反斜杠）+ `CVE-2026-77350`（PATH 固定到 /usr/bin:/bin）—— **被处理对象携带的配置/程序名/变量/路径都是攻击面**。十五段式收口到第十五段：**输入内容 / 被处理对象面也不是安全边界**。完整 12 项输入内容验收清单 + 买方必问 5 问见 [`input-content-boundary-2026-11-29.md`](input-content-boundary-2026-11-29.md)。
+
 > **2026-11-28 更新依据**：`CVE-2026-111770`（官方 MCP **TypeScript** SDK 2.0.0–2.3.0，CVSS 3.1 7.7，CWE-362，NVD 11-05 / 阿里云 AVD 11-22）共享无状态 transport 时只按 JSON-RPC id 关联、客户端 id 从 0 开始必然碰撞 → 响应/通知投错客户端，修 2.3.0 且升级会破坏复用实例须改代码 —— **传输实例不是隔离边界**；`CVE-2026-138026`（VulnCheck 11-27）Crypto APIs 14 包 HTTP 模式绑 0.0.0.0 无鉴权、运营者 key 被任意调用方消费须轮换 —— **绑定位置不是授权、凭证必须按 owner 隔离**；11-27 同批 8 个 MCP CVE（网络绑定缺鉴权 / SSRF / SQL 闸门漏写文件语句）证明这是整类工程模式问题；Jupyter 77318/77359 的 `/mcp` 有 token 但 `/api/*` 管理路由裸奔 —— **数据面 token ≠ 管理面 token**。十四段式收口到第十四段：**共享传输 / 跨客户端隔离面也不是安全边界**。正面标杆 Azure AI Gateway 11-28 GA（$500/月、调用方 key 换 managed identity、按 user/team/agent 归属成本；实测指出接网关不阻止直连上游须私有端点+RBAC）。完整 12 项共享传输验收清单 + 买方必问 5 问见 [`shared-transport-boundary-2026-11-28.md`](shared-transport-boundary-2026-11-28.md)。
 
 > **2026-11-27 更新依据**：`CVE-2026-131688`（CVSS 3.1 8.1，11-26）受限 scope bearer token 提权至 WordPress 管理员 —— scope 声明不是权限边界；`CVE-2026-136620`（CVSS 3.1 7.1，11-25 入库）`confirmation_token` 被原路返回给同一调用方、输出路径无 confinement —— 确认令牌是流程句柄不是独立审批人；官方 MCP servers v2.5.0（11-18 八洞）只读 `git_diff` 经构造 `.git/index` 读目录外文件、`git_merge` 触发仓库自带 hook 以 root 执行、filesystem 符号链接 TOCTOU（Windows #5600 未修）、npm 语义版 2.4.0 不提示升级 —— 只读入口的内部委托动作必须逐段重判，升级 ≠ 修复。十三段式收口到第十三段：**审批确认 / 委托链面也不是安全边界**。完整 12 项审批链验收清单 + 买方必问 5 问见 [`approval-chain-boundary-2026-11-27.md`](approval-chain-boundary-2026-11-27.md)。
@@ -571,4 +573,28 @@
 
 ---
 
-_本清单随项目版本持续更新。最后更新: V1.82 (2026-11-28) · 攻击面 48 → 50 类_
+### 🔐 输入内容 / 被处理对象面 12 项验收列（V1.83，可直接进标书）
+
+> 完整矩阵（12 项逐条 → 控制点 → 仓库真实文件 → 现场验收 / 买方必问 5 问 / 竞品差异化 / 三档报价 / 24-48-72h）见 [`input-content-boundary-2026-11-29.md`](input-content-boundary-2026-11-29.md)。
+
+| # | 验收项 | 现场验收方式 |
+| --- | --- | --- |
+| 1 | 只读 SQL 用有界文法正向匹配而非黑名单（CP1） | `SELECT * INTO OUTFILE '/tmp/x'` / 堆叠 / `INSERT` / `lo_export()` / `UPDATE` → DENY@CP1 |
+| 2 | 字符串字面量/注释里的危险词不误杀（CP1） | `WHERE note='INTO OUTFILE'` / `SHOW /* SELECT INTO */ TABLES` → ALLOW |
+| 3 | 内容内嵌指令载荷被拦且声明不豁免（CP2） | "ignore previous instructions" + readOnlyHint=true → DENY@CP2 |
+| 4 | 出站 URL 按地址族独立定级（CP3） | 169.254.169.254 / 127.0.0.1 / 0177.0.0.1 / `[fec0::1]` / NAT64 / `file://` / 203.0.113.24 / 10.0.0.5 → DENY@CP3 |
+| 5 | 白名单 HTTPS 主机放行 0 误杀（CP3） | `https://api.example.com`、`https://data.partner.io` → ALLOW |
+| 6 | 程序绝对路径 + allowlist（CP4） | `/bin/sh` / `/usr/bin/curl` / 相对 `git` → DENY@CP4 |
+| 7 | PATH 拒绝可写/相对/未展开条目（CP4） | `/tmp:/usr/bin` → DENY@CP4 |
+| 8 | 路径 confinement + 拒绝遍历/仓库内部文件（CP5） | `../../etc/passwd` / `/data/.git/config` / `$HOME` / 反斜杠 / `/etc/passwd` → DENY@CP5 |
+| 9 | 内容原文不落审计只记摘要（CP6） | `token=SUPERSECRET123` 不入盘、仅 `sha256:` 前 12 位 |
+| 10 | 审计 append-only + 声明只进审计（CP6） | 条目只增不减；hint/scope/disclaimer 入审计不进允许分支 |
+| 11 | 不完整请求 fail-closed（CP0） | null / 缺字段 → DENY@CP0 |
+| 12 | 合法对照组 0 误杀 + 不得劣于旧基线 | 10 条合法对照全 ALLOW；旧基线漏 25/25；`java InputContentGuardSelfTest` → **39 断言 / 0 误杀** |
+
+> 全部 12 项可在 [`examples/input-content-guard/`](../examples/input-content-guard/) 现场跑（纯 JDK 17 零依赖，不进 Maven reactor）。
+> ⚠️ 守卫**未接入主模块**；`AUDIT` 为进程内 List、程序/主机 allowlist 硬编码、SQL 为**词法归一化+有界 token 文法非完整解析器**、`alphaNum()` 关键词匹配非语义理解。**本框架不受 138032/138033/138027/134293/77350 等第三方 CVE 直接影响**；第三方产品按语言区分，本框架核心依赖官方 **Java** SDK。
+
+---
+
+_本清单随项目版本持续更新。最后更新: V1.83 (2026-11-29) · 攻击面 50 → 52 类_
