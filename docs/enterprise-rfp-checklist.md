@@ -595,6 +595,29 @@
 > 全部 12 项可在 [`examples/input-content-guard/`](../examples/input-content-guard/) 现场跑（纯 JDK 17 零依赖，不进 Maven reactor）。
 > ⚠️ 守卫**未接入主模块**；`AUDIT` 为进程内 List、程序/主机 allowlist 硬编码、SQL 为**词法归一化+有界 token 文法非完整解析器**、`alphaNum()` 关键词匹配非语义理解。**本框架不受 138032/138033/138027/134293/77350 等第三方 CVE 直接影响**；第三方产品按语言区分，本框架核心依赖官方 **Java** SDK。
 
+### 🔐 OAuth 授权服务器 / 令牌受众面 12 项验收列（V1.84，可直接进标书）
+
+> 完整矩阵（12 项逐条 → 控制点 → 仓库真实文件 → 现场验收 / 买方必问 5 问 / 竞品差异化 / 三档报价 / 24-48-72h）见 [`oauth-issuer-audience-boundary-2026-11-30.md`](oauth-issuer-audience-boundary-2026-11-30.md)。
+
+| # | 验收项 | 现场验收方式 |
+| --- | --- | --- |
+| 1 | AS issuer 不由服务端元数据决定（CP1） | 元数据改 `https://evil.example.com` → DENY@CP1 |
+| 2 | 后缀 / 尾斜杠 / userinfo / http 降级全拦（CP1） | 四种变形 → DENY@CP1 |
+| 3 | 令牌 `iss` 对齐已验证 AS（CP1） | off-list issuer → DENY@CP1 |
+| 4 | `jwks_uri` 必须 HTTPS（CP1） | `http://…/jwks` → DENY@CP1 |
+| 5 | redirect_uri 精确注册（CP2） | 改域名 / `*` / 回环任意端口 → DENY@CP2 |
+| 6 | CIMD URL 必须 HTTPS（CP2） | http → DENY@CP2 |
+| 7 | `aud` 含本资源精确 URL（CP3） | 兄弟资源 / issuer 当 aud / 空 → DENY@CP3 |
+| 8 | RFC 8707 resource 对齐（CP3） | `resource=evil` → DENY@CP3；多 aud 含本资源 → ALLOW |
+| 9 | DPoP/mTLS 与 `cnf/jkt` 绑定 + sub 对调用方（CP4） | 无证明 / jkt 不符 / none / sub 不符 → DENY@CP4 |
+| 10 | refresh 不扩权、code 绑定 client（CP5） | 加 `mcp:admin` / client 不符 → DENY@CP5；consent=true 不豁免 |
+| 11 | 令牌原文不落审计只记哈希（CP6） | 原文不入盘，仅 `sha256:` 前 6 字节 |
+| 12 | 合法对照 0 误杀 + 旧基线对照（CP0/CP6） | 10 条合法全 ALLOW；旧基线漏 22/22；自检 **36 断言 / 0 误杀** |
+
+> 全部 12 项可在 [`examples/oauth-issuer-audience-guard/`](../examples/oauth-issuer-audience-guard/) 现场跑。
+> ⚠️ 守卫**未接入主模块**；allowlist 硬编码、DPoP/mTLS 为字符串绑定标志、`canon()` 仅 trim+小写、审计为进程内 List。**104850/115563 影响官方 TS/Python SDK，本框架依赖 Java SDK，不可混称直接影响。**
+
+
 ---
 
-_本清单随项目版本持续更新。最后更新: V1.83 (2026-11-29) · 攻击面 50 → 52 类_
+_本清单随项目版本持续更新。最后更新: V1.84 (2026-11-30) · 攻击面 52 → 54 类_
