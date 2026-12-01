@@ -618,6 +618,28 @@
 > ⚠️ 守卫**未接入主模块**；allowlist 硬编码、DPoP/mTLS 为字符串绑定标志、`canon()` 仅 trim+小写、审计为进程内 List。**104850/115563 影响官方 TS/Python SDK，本框架依赖 Java SDK，不可混称直接影响。**
 
 
+
+### 🔐 Host 头 / 请求入口面 12 项验收列（V1.85，可直接进标书）
+
+> 完整矩阵（12 项逐条 → 控制点 → 仓库真实文件 → 现场验收 / 买方必问 5 问 / 竞品差异化 / 三档报价 / 24-48-72h）见 [`host-entry-boundary-2026-12-01.md`](host-entry-boundary-2026-12-01.md)。
+
+| # | 验收项 | 现场验收方式 |
+| --- | --- | --- |
+| 1 | Host 头 query/fragment/path 位移全拦（CP1） | `Host: good.example.com?` / `…/admin` / `…#frag` → DENY@CP1 |
+| 2 | Host userinfo / 非法端口 / 尾随空白全拦（CP1） | `user@…` / `:99999` / 尾空格 → DENY@CP1 |
+| 3 | Host 不在运营方白名单即拦（CP1） | `attacker.example.com` → DENY@CP1 |
+| 4 | 远端不得靠 header 自称 localhost（CP2） | `X-Forwarded-Host: localhost` + 公网 peer → DENY@CP2 |
+| 5 | IPv6/回环自述不冒充本地（CP2） | `[::1]` / `127.0.0.1` + 公网 peer → DENY@CP2 |
+| 6 | 单字符 / 默认 key / 短 token 全拦（CP3） | `x` / `sk-1234` / `abcdef` → DENY@CP3 |
+| 7 | token 必须绑定调用方（CP3） | tokenOwner 不符 → DENY@CP3 |
+| 8 | 拉取 URL 打环回/元数据/私网/NAT64 全拦（CP4） | `127.0.0.1` / `169.254.169.254` / `10.0.0.5` / `64:ff9b:1::1` → DENY@CP4 |
+| 9 | 重定向逐跳重校（CP4） | 首跳公网、二跳 `192.168.1.1` 未重校 → DENY@CP4 |
+| 10 | 管理变更需独立强凭据且绑定主体（CP5） | 空/弱/owner 不符 → DENY@CP5；合法本地+强凭据 → ALLOW |
+| 11 | token 原文不落审计只记哈希（CP6） | 原文不入盘，仅 `sha256:` 前 6 字节 |
+| 12 | 合法对照 0 误杀 + 旧基线对照（CP0/CP6） | 10 条合法全 ALLOW；旧基线漏 22/22；自检 **36 断言 / 0 误杀** |
+
+> 全部 12 项可在 [`examples/host-entry-guard/`](../examples/host-entry-guard/) 现场跑。
+> ⚠️ 守卫**未接入主模块**；Host 白名单/弱 token 表硬编码、`peer` 为传入字符串非真实 socket、`authorityOf()`/`forbiddenHost()` 为词法判定非完整解析器、审计为进程内 List。**48710=Starlette/137189=Datalayer/59822=LiteLLM/137188=PinePaper，均非本框架依赖，核心为官方 Java SDK 不可混称。**
 ---
 
-_本清单随项目版本持续更新。最后更新: V1.84 (2026-11-30) · 攻击面 52 → 54 类_
+_本清单随项目版本持续更新。最后更新: V1.85 (2026-12-01) · 攻击面 54 → 56 类_
