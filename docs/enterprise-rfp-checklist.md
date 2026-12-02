@@ -640,6 +640,28 @@
 
 > 全部 12 项可在 [`examples/host-entry-guard/`](../examples/host-entry-guard/) 现场跑。
 > ⚠️ 守卫**未接入主模块**；Host 白名单/弱 token 表硬编码、`peer` 为传入字符串非真实 socket、`authorityOf()`/`forbiddenHost()` 为词法判定非完整解析器、审计为进程内 List。**48710=Starlette/137189=Datalayer/59822=LiteLLM/137188=PinePaper，均非本框架依赖，核心为官方 Java SDK 不可混称。**
+
+### 🔐 同意指纹 / 配置批准绑定面 12 项验收列（V1.86，可直接进标书）
+
+> 完整矩阵（12 项逐条 → 控制点 → 仓库真实文件 → 现场验收 / 买方必问 5 问 / 竞品差异化 / 三档报价 / 24-48-72h）见 [`consent-binding-boundary-2026-12-02.md`](consent-binding-boundary-2026-12-02.md)。
+
+| # | 验收项 | 现场验收方式 |
+| --- | --- | --- |
+| 1 | 同意指纹漏 env/header 全拦（CP1） | scope 缺 `env`/`headers` → DENY@CP1 |
+| 2 | 同意指纹漏 args/command 全拦（CP1） | scope 缺 `args`/`command` → DENY@CP1 |
+| 3 | 指纹匹配但 workspace 不匹配即拦（CP2） | 已批准相对命令配置拷到另一 workspace → DENY@CP2 |
+| 4 | workspace 匹配但配置被改即拦（CP2） | 同 workspace 改 fingerprint → DENY@CP2 |
+| 5 | 用过的批准句柄不得重放（CP3） | `approvalConsumed=true` → DENY@CP3 |
+| 6 | 批准句柄须绑定当初配置（CP3） | `approvalId` 与绑定值不符 → DENY@CP3 |
+| 7 | agent 路径 shell 元字符全拦（CP4） | `;`/反引号/`$(...)` → DENY@CP4；合法点号文件名放行 |
+| 8 | 命令须在 allowlist（CP4） | `rm -rf /` → DENY@CP4；`git status`/`read-file` 放行 |
+| 9 | 软链/`..` 越界读全拦（CP5） | 软链指 `/etc/passwd`、`..` 逃逸 → DENY@CP5 |
+| 10 | 悬空软链按目标定级（CP5） | 目标不存在但解析目标在区外 → DENY@CP5；区内 → ALLOW |
+| 11 | 指纹原文与秘密不落审计（CP6） | 完整 `FP-9f3a…` 不入盘，仅 `sha256:d6f917a1` |
+| 12 | 合法对照 0 误杀 + 旧基线对照（CP0/CP6） | 6 条合法全 ALLOW；旧基线漏 17/17；自检 **31 断言 / 0 误杀** |
+
+> 全部 12 项可在 [`examples/consent-binding-guard/`](../examples/consent-binding-guard/) 现场跑。
+> ⚠️ 守卫**未接入主模块**；指纹字段集/命令 allowlist/批准令牌消费表为进程内演示约束、`canonicalPath()` 为词法归一化非内核 `toRealPath()`。**137931/932/933/934/935 均为 AWS 第三方运行时 CVE，非本框架依赖，核心为官方 Java SDK 不可混称。**
 ---
 
-_本清单随项目版本持续更新。最后更新: V1.85 (2026-12-01) · 攻击面 54 → 56 类_
+_本清单随项目版本持续更新。最后更新: V1.86 (2026-12-02) · 攻击面 56 → 58 类_
