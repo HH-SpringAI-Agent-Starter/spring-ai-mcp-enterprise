@@ -686,4 +686,27 @@
 > ⚠️ 守卫**未接入主模块**；指纹字段集/批准清单/pin 版本表/影子名表为进程内演示约束、`canon()` 非完整规范化、指令短语为词法匹配非语义理解。**CVE-2026-85259 影响 Node/Gemini CLI，CVE-2026-105697 影响 Python/Langflow，均非本框架依赖，核心为官方 Java SDK 不可混称。**
 ---
 
-_本清单随项目版本持续更新。最后更新: V1.87 (2026-12-03) · 攻击面 58 → 60 类_
+### 会话工具清单漂移面 12 项验收（V1.88 新增 · 二十段式收口第二十段）
+
+> 对应守卫 [`examples/session-toollist-guard/`](../examples/session-toollist-guard/)：本轮 tools/list 与批准时刻快照逐次 diff。证据 = 7 月 MCP 规范同会话可返回不同清单且无通知 × CVE-2026-142216（gemini-mcp-tool 无修复版本）× Alt MCP(T)/Peter 五连（12-03，PoC 公开）。
+
+| # | 验收项 | 对应控制点 / 实测 |
+| --- | --- | --- |
+| 1 | 每轮 tools/list 与批准快照整单 diff | CP2 集合语义 |
+| 2 | 增/删/改三类漂移全拦截，对象字节级比对 | 攻击 13/14/15/16/17/18 |
+| 3 | 清单顺序变化不误报 | 对照 C2 |
+| 4 | 漂移命中 → 拒 + 待重批 + 告警，不静默放行 | DENY[CP2] re-consent |
+| 5 | 指纹覆盖 name/description/inputSchema/version | CP1 攻击 01–03 |
+| 6 | Unicode Tag/零宽字符每轮在线检出（码点遍历） | CP3 攻击 04–05 |
+| 7 | 同形字折叠后同名或编辑距离 ≤1 即拒 | CP4 攻击 09/10/11 |
+| 8 | namespace 绑定服务端，跨服务器重名即拒 | CP4 攻击 12 |
+| 9 | schema 自然语言字段与描述同等扫描 | CP3 攻击 07 |
+| 10 | 会话版本钉扎，返回版本不在 pin 集合即拒 | CP5 攻击 20 |
+| 11 | 审计 append-only + 指纹/敏感串脱敏 + session/turn | 边界 B1–B3 |
+| 12 | 全控制点 fail-closed（快照缺失/会话错配/材料不全） | CP0 攻击 21–26 |
+
+> 全部 12 项可在 [`examples/session-toollist-guard/`](../examples/session-toollist-guard/) 现场跑（`26 attack + 8 control + 4 boundary = 38 断言 / 0 误杀 / 旧基线漏 19/19`）。
+> ⚠️ 守卫**未接入主模块**；快照为进程内演示约束、同形字映射为常见子集非完整 ICU Confusables、指令短语为词法匹配非语义理解。**CVE-2026-142216 影响 Node/gemini-mcp-tool，CVE-2026-115413 影响 Python/awslabs AWS API MCP，均非本框架依赖，核心为官方 Java SDK 不可混称。**
+---
+
+_本清单随项目版本持续更新。最后更新: V1.88 (2026-12-04) · 攻击面 60 → 62 类_
